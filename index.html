@@ -6,19 +6,19 @@
     <title>A.I. Literacy in Scottish Education - A Technical Guide</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Outfit (Google Sans equivalent), Lexend (legibility), and Comic Neue (dyslexia legibility) -->
+    <!-- Google Fonts: Outfit (Geometric companion/fallback for Google Sans), Lexend (legibility), and Playfair Display -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Lexend:wght@300;400;500;600;700;800&family=Comic+Neue:wght@400;700&family=Playfair+Display:ital,wght@0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Lexend:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,400&display=swap" rel="stylesheet">
     
     <script>
         tailwind.config = {
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['Outfit', 'sans-serif'],
+                        sans: ["'Google Sans'", "'Outfit'", 'sans-serif'],
                         lexend: ['Lexend', 'sans-serif'],
-                        dyslexic: ['Comic Neue', 'sans-serif'],
+                        dyslexic: ['OpenDyslexic', 'sans-serif'],
                         serif: ['Playfair Display', 'serif'],
                     },
                     colors: {
@@ -41,6 +41,20 @@
         }
     </script>
     <style>
+        /* Embed OpenDyslexic font assets */
+        @font-face {
+            font-family: 'OpenDyslexic';
+            src: url('https://cdn.jsdelivr.net/npm/opendyslexic@1.0.3/dist/OpenDyslexic-Regular.otf') format('opentype');
+            font-weight: normal;
+            font-style: normal;
+        }
+        @font-face {
+            font-family: 'OpenDyslexic';
+            src: url('https://cdn.jsdelivr.net/npm/opendyslexic@1.0.3/dist/OpenDyslexic-Bold.otf') format('opentype');
+            font-weight: bold;
+            font-style: normal;
+        }
+
         /* Custom Scrollbar */
         .custom-scrollbar::-webkit-scrollbar {
             width: 6px;
@@ -63,9 +77,9 @@
             font-family: 'Lexend', sans-serif !important;
         }
         .font-acc-dyslexic {
-            font-family: 'Comic Neue', sans-serif !important;
-            letter-spacing: 0.03em;
-            word-spacing: 0.08em;
+            font-family: 'OpenDyslexic', sans-serif !important;
+            letter-spacing: 0.05em;
+            word-spacing: 0.1em;
         }
 
         /* Accessibility: Text Scaling */
@@ -282,9 +296,9 @@
                     <div class="space-y-1.5">
                         <label class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider" for="acc-font">Reading Font</label>
                         <select id="acc-font" onchange="updateAccessibilityFont(this.value)" class="w-full text-xs rounded-lg border border-slate-300 py-1.5 px-2.5 focus:ring-2 focus:ring-indigo-500 bg-slate-50">
-                            <option value="sans">Standard Modern (Outfit)</option>
+                            <option value="sans">Standard Modern (Google Sans)</option>
                             <option value="lexend">High Legibility (Lexend)</option>
-                            <option value="dyslexic">Dyslexia-Friendly (Comic Neue)</option>
+                            <option value="dyslexic">Dyslexia-Friendly (OpenDyslexic)</option>
                         </select>
                     </div>
 
@@ -658,6 +672,9 @@
 
         function toggleGrayscale() {
             const body = document.getElementById('body-root');
+            const fontDropdown = document.getElementById('acc-font');
+            const sizeDropdown = document.getElementById('acc-size');
+            const contrastDropdown = document.getElementById('acc-contrast');
             const knob = document.getElementById('grayscale-knob');
             const bg = document.getElementById('grayscale-toggle');
             isGrayscale = !isGrayscale;
@@ -761,6 +778,7 @@
             applyFilters();
         }
 
+        // Theme tags dynamic logic
         function toggleElementFilter(elem) {
             const tag = document.getElementById(`elem-tag-${elem.replace(/\s+/g, '-')}`);
             if (selectedElements.includes(elem)) {
@@ -1074,7 +1092,7 @@
             target.innerHTML = `
                 <div class="flex items-center justify-between mb-4">
                     <span class="text-xs text-slate-400 font-medium">${builderCart.length} item(s) selected for compilation</span>
-                    <button onclick="clearAllBuilder()" class="text-xs text-red-400 hover:text-red-300 transition underline">Clear All</button>
+                    <button onclick="showClearConfirmModal()" class="text-xs text-red-400 hover:text-red-300 transition underline">Clear All</button>
                 </div>
                 <div class="space-y-4 max-h-[500px] overflow-y-auto custom-scrollbar pr-2">
                     ${builderCart.map((item, idx) => {
@@ -1116,7 +1134,6 @@
         // Custom Safe Confirmation Modal Trigger
         function showClearConfirmModal() {
             if (builderCart.length === 0) return;
-            // Build a visual inline confirm block inside the builder space instead of a blocking browser alert
             const container = document.getElementById('builder-cards-container');
             container.innerHTML = `
                 <div class="p-6 text-center bg-slate-900 border border-red-500/50 rounded-xl space-y-4">
